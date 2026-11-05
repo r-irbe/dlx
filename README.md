@@ -12,9 +12,11 @@
 
 Standard Java implementations of Dancing Links create millions of small `Node` objects connected by object references. On large combinatorial problems, that approach hits three walls:
 
-1. **Pointer chasing slows down CPU caches**: Jumping across scattered heap objects wastes CPU cycles. `dlx` packs the entire toroidal doubly-linked matrix into flat primitive `int[]` arrays (`DancingArray`, `ColoredDancingArray`), delivering **50x to 100x higher throughput**.
+1. **Pointer chasing slows down CPU caches**: Compared to textbook Java implementations that allocate millions of heap `Node` objects with four object references per cell, `dlx` packs the entire toroidal doubly-linked matrix into flat primitive `int[]` arrays (`DancingArray`, `ColoredDancingArray`), delivering **50x to 100x higher throughput** than object-node Java solvers.
 2. **Deep search trees trigger `StackOverflowError`**: Recursive backtracking crashes on deep constraint problems. `dlx` uses a stackless, iterative integer choice stack (`withStacklessAlgo()`) that never overflows the call stack.
 3. **Storing millions of solutions crashes the JVM with `OutOfMemoryError`**: When enumerating huge solution spaces, `DynamicStorer` starts in fast RAM, automatically spills to off-heap memory-mapped disk files (`MemoryMappedFileIntStorer`), and switches to zero-allocation counting once your disk cap is reached.
+
+![How dlx Achieves 50x-100x Faster Exact Cover & Billions of Solutions](docs/assets/mechanics.png)
 
 ---
 
